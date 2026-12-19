@@ -164,6 +164,7 @@ const TOOLBAR_ITEMS = [
   { id: "bTabPanel", label: "🎼 Tab Paneli" },
   { id: "bChordLib", label: "🎸 Kütüphane" },
   { id: "bTuner", label: "🎙️ Akort" },
+  { id: "bGam", label: "🎼 Gamlar" },
   { id: "bStage", label: "🖥️ Sahne Modu" },
   { id: "bBugs", label: "🐞 Hata Bildir" },
   { id: "bKey", label: "⌨️ Kısayol" },
@@ -185,6 +186,10 @@ function getDeviceToolbarCfg(mode = resolveViewMode()) {
   if (Array.isArray(saved.order) && !saved.order.includes("bTuner")) {
     order.splice(order.indexOf("bTuner"), 1);
     order.splice(order.indexOf("bStage"), 0, "bTuner");
+  }
+  if (Array.isArray(saved.order) && !saved.order.includes("bGam")) {   // eski düzenlerde Gamlar, Akort'un yanında dursun
+    order.splice(order.indexOf("bGam"), 1);
+    order.splice(order.indexOf("bTuner") + 1, 0, "bGam");
   }
   const hidden = Array.isArray(saved.hidden) ? saved.hidden : [];
   return { order, hidden };
@@ -4185,6 +4190,10 @@ $("bSpotify").onclick = openSpotifyModal;
     setTimeout(() => openSpotifyModal(), 250);
   }
 })();
+// --- GAM STÜDYOSU (ayrı site) ---
+const GAM_URL = "https://umutgyo.github.io/guitar-scale-maker-for-4w1w/";
+$("bGam").onclick = () => window.open(GAM_URL, "_blank", "noopener");
+
 // --- AKORT (MİKROFONLA TUNER) ---
 function detectPitch(buf, sr) {
   let rms = 0;
