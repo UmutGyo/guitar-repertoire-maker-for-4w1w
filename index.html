@@ -1,23 +1,19 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>Gitar Repertuar &amp; Stüdyo</title>
-  <link rel="stylesheet" href="style.css?v=27">
-  <link rel="manifest" href="manifest.json">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" href="favicon.png?v=1">
-  <link rel="apple-touch-icon" href="favicon.png?v=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gitar Gam Stüdyosu</title>
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="scale.css?v=13">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="favicon.png?v=2">
 </head>
 <body>
-
 <div id="login">
   <form id="lf" class="glass-card">
-    <div style="font-size:36px;text-align:center">🎸</div>
-    <h2>Gitar Repertuar &amp; Stüdyo</h2>
+    <div style="font-size:36px;text-align:center">🎼</div>
+    <h2>Gitar Gam Stüdyosu</h2>
     <input id="em" type="email" placeholder="E-posta" autocomplete="username" required>
     <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" required>
     <button type="submit" class="on" style="min-height:42px">Giriş Yap</button>
@@ -26,189 +22,145 @@
 </div>
 
 <div id="app">
-  <!-- ÜST ARAÇ ÇUBUĞU -->
   <header class="bar glass-bar" id="top">
-    <button id="bList" data-tbtn="bList" title="Repertuar Listesi Aç/Kapa">☰ Liste</button>
-    <button id="bScroll" data-tbtn="bScroll" title="Otomatik Kaydır (Space)">⬇️ Kaydır</button>
-    <div id="gSpeed" class="pill-group" data-tbtn="gSpeed">
-      <button id="bSlow" title="Yavaşlat (4)">−</button>
-      <span id="spd" title="Kaydırma Hızı">⚡3</span>
-      <button id="bFast" title="Hızlandır (6)">+</button>
-    </div>
-    <div id="gTon" class="pill-group hide" data-tbtn="gTon">
-      <button id="tDn" title="1 Yarım Ses Pesleştir (1)">♭ −1</button>
-      <button id="tRs" title="Orijinal Tona Dön (2)">Ton: 0</button>
-      <button id="tUp" title="1 Yarım Ses Tizleştir (3)">♯ +1</button>
-    </div>
-    <button id="bRedMode" class="hide" data-tbtn="bRedMode" title="Açıkken metin seçip 'B' tuşuna veya '🎨 Boya' butonuna basınca tüm eşleşenleri kırmızı yapar">🔴 Akor Boya</button>
-    <button id="bPaintNow" class="hide on" style="display:none" title="Seçili metni ve tüm eşleşenlerini kırmızıya boya">🎨 Boya</button>
-    <button id="bAlign" class="hide" data-tbtn="bAlign" title="Açıkken kırmızı akora tıkla, önizle ve istediğin yere ışınla veya ok tuşlarıyla 1'er karakter kaydır, Enter ile ön gösterimdeki yere koy (0)">🎯 Hizala</button>
-    <button id="bChordsPanel" class="hide on" data-tbtn="bChordsPanel" title="Akorlar Paneli Aç/Kapa">🎹 Akorlar</button>
-    <button id="bTabPanel" class="hide on" data-tbtn="bTabPanel" title="Tab Paneli Aç/Kapa">🎼 Tab</button>
-    <button id="bChordLib" class="hide" data-tbtn="bChordLib" title="PC'deki .png Akor Kütüphanesi">🎸 Kütüphane</button>
-    <button id="bTuner" data-tbtn="bTuner" title="Gitar Akort Et">🎙️ Akort</button>
-    <button id="bGam" data-tbtn="bGam" title="Gam Stüdyosunu aç (yeni sekmede)">🎼 Gamlar</button>
-    <button id="bStage" data-tbtn="bStage" title="Sahne Modu (5)">🖥️ Sahne</button>
-    <button id="bBugs" class="hide" data-tbtn="bBugs" title="Hata Bildir &amp; Açık Hatalar Listesi">🐞 Hata Bildir</button>
-    <button id="bKey" class="hide" data-tbtn="bKey" title="Klavye Kısayol Modu (Ctrl+K)">⌨️ Kısayol</button>
-    <button id="bViewMenu" data-tbtn="bViewMenu" title="Cihaz Görünümü Seç (Telefon / Tablet / PC)">👁️ Görünüm</button>
-    <button id="bMoreMenu" data-tbtn="bMoreMenu" title="Punto, Tema, Defter, Buton Düzeni ve Yedek">⋯ Daha Fazla</button>
-    <button id="bFull" data-tbtn="bFull" title="Tam Ekran Aç/Kapa">⛶</button>
-    <button id="bHideTop" class="mini-btn" title="Üst Çubuğu Gizle">▲</button>
-
-    <input id="file" type="file" accept=".json" hidden>
-    <input id="mfile" type="file" accept=".json" hidden>
-    <input id="pngFiles" type="file" accept="image/png,image/*" multiple hidden>
+    <button id="bList" class="on" title="Gam listesini aç / kapa">☰ Liste</button>
+    <button id="bTuner" title="Gitar akort et (mikrofon)">🎙️ Akort</button>
+    <button id="bBugs" title="Hata bildir">🐞 Hata Bildir</button>
+    <button id="bNb" title="Çalışma defteri">📒 Defter</button>
+    <button id="bTheme" title="Tema seç">🎨 Tema</button>
+    <button id="bScale" title="Arayüz boyutunu ayarla">🔍 Boyut</button>
+    <button id="bFocus" title="Odak modu: sadece klavye (kısayol: 9)">🎯 Odak</button>
+    <button id="bKeys" title="Klavye kısayolları (Ctrl+K)">⌨️ Kısayollar</button>
+    <button id="bViewMenu" title="Telefon / Tablet / PC görünümü">👁️ Görünüm</button>
+    <button id="bToolbarCfg" title="Üst çubuğu sırala veya gizle">🎛️ Sırala</button>
+    <button id="bOut" class="danger" title="Çıkış yap">🚪 Çıkış</button>
+    <button id="bFull" title="Tam ekran aç / kapa">⛶</button>
+    <button id="bHideTop" class="mini-btn" title="Üst çubuğu gizle">▲</button>
   </header>
+  <button id="bShowTop" class="restore-top-btn" title="Üst çubuğu göster">▼ Menü</button>
 
-  <!-- ÜST ÇUBUK GİZLENDİĞİNDE GÖSTER BUTONU -->
-  <button id="bShowTop" class="restore-top-btn" title="Üst Çubuğu Göster">▼ Menü</button>
-
-  <main id="workspace">
-    <div id="backdrop"></div>
-
-    <!-- SOL DOCK: REPERTUAR LİSTESİ -->
-    <aside id="side">
-      <div class="dockTitle">
-        <span>🎵 Repertuar Listesi</span>
-        <button id="bCloseSide" class="mini-btn" title="Listeyi Kapat">✕</button>
+  <div id="wrap">
+  <aside id="listPanel">
+    <div class="lp-in">
+      <b class="lp-title">📚 Kayıtlı Gamlar</b>
+      <input id="name" placeholder="Gam adı (örn: La Minör)">
+      <div class="bar"><button id="save" class="on">💾 Kaydet</button><button id="new">Yeni</button><button id="preset">＋ Hazır Gam</button></div>
+      <div class="row"><input id="search" type="search" placeholder="🔍 Gam ara..." style="flex:1;min-width:0"><button id="fbtn" title="Detaylı filtre">🔎 Filtre</button></div>
+      <select id="sortSel" title="Sıralama">
+        <option value="manual">↕ Manuel (sürükle)</option><option value="az">A → Z</option><option value="za">Z → A</option>
+        <option value="new">Son değiştirilen</option><option value="old">En eski</option>
+        <option value="many">Çok nota çeşidi</option><option value="few">Az nota çeşidi</option>
+      </select>
+      <div id="fpanel" hidden>
+        <div class="fp-h">Notalar <span class="grow"></span>
+          <label class="chk"><input type="radio" name="nmode" value="all"> Hepsi</label>
+          <label class="chk"><input type="radio" name="nmode" value="any"> Herhangi</label></div>
+        <div id="fNotes" class="chips"></div>
+        <div class="fp-h">Renk</div><div id="fColors" class="chips"></div>
+        <div class="fp-h">Nota çeşidi sayısı</div>
+        <div class="row"><input id="fMin" type="number" min="0" max="12" placeholder="en az"><input id="fMax" type="number" min="0" max="12" placeholder="en çok"></div>
+        <div class="fp-h">Ekleyen</div><select id="fBy"><option value="">Hepsi</option></select>
+        <div class="row"><label class="chk grow"><input type="checkbox" id="fCase"> Aa büyük/küçük duyarlı</label><button id="fReset" class="mini-btn">Temizle</button></div>
       </div>
-      <div class="bar side-head">
-        <input id="q" placeholder="🔍 Repertuarda ara..." style="flex:1;min-width:0">
-        <button id="bListFont" title="Liste Görünümü Ayarları">🔠</button>
-        <button id="bGenreF" title="Türe göre filtrele">🎼</button>
-        <button id="bAdd" class="on" title="Yeni Şarkı Ekle">＋</button>
-      </div>
-      <div class="bar" id="tagf"></div>
-      <div id="list"></div>
-      <div class="bar" style="border-top:1px solid var(--bd);border-bottom:none;padding:6px 8px;flex-shrink:0">
-        <button id="bSpotify" style="width:100%;justify-content:center;gap:6px;border-color:#1DB954;color:#1DB954;font-weight:600" title="Repertuvarı Spotify çalma listesiyle eşitle">🎧 Spotify Eşitle</button>
-      </div>
-    </aside>
-
-    <!-- SOL - ORTA SÜRÜKLEME AYRACI -->
-    <div class="resizer-v hide" id="resLeft" title="Genişliği ayarlamak için sürükle"></div>
-
-    <!-- ORTA ALAN: NOT DEFTERİ TARZI SÖZLER & EDİTÖR -->
-    <section id="centerPane">
-      <div class="title-strip">
-        <div id="title">REPERTUVAR SEÇİN</div>
-        <button id="bToggleSubHdr" class="mini-btn hide" title="Kapo / Ritim / Sahne Kadrosu Alanını Aç/Kapa">▾ Bilgi</button>
-      </div>
-
-      <div id="subHeader">
-        <div id="stageBanner" class="hide"></div>
-
-        <div class="bar hide" id="info">
-          <select id="capo" title="Kapo Seç"></select>
-          <select id="rhy" title="Ritim Seç"></select>
-          <button id="bAddRhy" title="Yeni Ritim Kalıbı Ekle">➕ Ritim</button>
-          <button id="bDelRhy" title="Seçili Ritmi Sil">🗑️</button>
-          <button id="bLine">🎭 Sahne Kadrosu</button>
-        </div>
-
-        <div class="bar hide" id="tagsBar">
-          <div id="tags" class="tag-row"></div>
-          <div class="genre-wrap">
-            <button id="bGenre" class="genre-btn" title="Şarkının türünü seç (Pop, Rock, Blues, Metal...)">🎼 Tür</button>
-            <div id="genreChips" class="genre-chips" title="Türleri düzenle"></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="edWrap">
-        <div id="ed" contenteditable="false" spellcheck="false" data-ph="☰ Liste&#10;Soldan bir şarkı seç ya da ＋ ile yeni şarkı ekle.&#10;&#10;İpuçları:&#10;• 🎸 Kütüphane butonundan PC'deki .png akor görsellerini topluca yükleyebilirsin&#10;• 👁️ Görünüm menüsünden Telefon / Tablet / PC düzenini seçebilirsin&#10;• 🎯 Hizala: Kırmızı akora tıkla ve istediğin harfin üstüne ışınla"></div>
-        <div id="ghost"></div>
-        <div id="brkLayer" aria-hidden="true"></div>
-        <div id="alignFloat" class="align-float-bar" role="toolbar" aria-label="Dokunmatik Akor Hizalama">
-          <span id="afLabel" class="af-label"></span>
-          <button type="button" id="afLeft" title="1 karakter sola kaydır">◀</button>
-          <button type="button" id="afRight" title="1 karakter sağa kaydır">▶</button>
-          <button type="button" id="afUndo" title="Son hizalamayı geri al">↩️</button>
-          <button type="button" id="afClose" title="Seçimi bırak">✕</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ORTA - SAĞ SÜRÜKLEME AYRACI -->
-    <div class="resizer-v hide" id="resRight" title="Sağ panel genişliğini ayarlamak için sürükle"></div>
-
-    <!-- SAĞ DOCK: AKORLAR PANELİ (ÜST) & TAB PANELİ (ALT) -->
-    <div id="rightDock">
-      <div id="chordBox" class="dockPane">
-        <div class="dockHead">
-          <span>🎹 Akorlar Paneli</span>
-          <div class="dockHeadBtns">
-            <button id="bSyncChords" class="mini-btn" title="Şarkıdaki kırmızı akorları PNG kütüphanesiyle senkronize et">🔄 Senkronize</button>
-            <button id="bAddCustomChord" class="mini-btn" title="Şarkıya Elle Akor Ekle">+ Akor</button>
-            <button id="bHideChords" class="mini-btn" title="Paneli Gizle">✕</button>
-          </div>
-        </div>
-        <div id="chordGrid"></div>
-      </div>
-
-      <div class="resizer-h" id="resRightSplit" title="Akorlar / Tab yüksekliğini ayarlamak için sürükle"></div>
-
-      <div id="tabBox" class="dockPane">
-        <div class="dockHead">
-          <span>🎼 Tab Paneli</span>
-          <div class="dockHeadBtns">
-            <button id="tabZOut" class="mini-btn" title="Tab Yazısını Küçült">A−</button>
-            <span id="tabZVal" style="font-size:11px;padding:0 3px">14px</span>
-            <button id="tabZIn" class="mini-btn" title="Tab Yazısını Büyüt">A+</button>
-            <button id="bTabTpl" class="mini-btn">+ Şablon</button>
-            <button id="bHideTab" class="mini-btn" title="Paneli Gizle">✕</button>
-          </div>
-        </div>
-        <textarea id="tab" placeholder="Tablature alanı... (Ctrl+Tekerlek veya iki parmakla yakınlaştırıp uzaklaştırabilirsiniz)"></textarea>
-      </div>
+      <div class="row"><span id="listCount" class="grow hint"></span><button id="pinOrder" class="mini-btn" hidden title="Gösterilen sırayı herkes için kalıcı yap">📌 Sırayı kaydet</button></div>
+      <ul id="gList" title="Sürükleyerek sırala • Çift tıkla adlandır"></ul>
+      <div class="bar"><button id="rename">Adlandır</button><button id="del" class="danger">Sil</button><button id="export">Yedekle</button><button id="import">İçe Aktar</button>
+      <input id="importFile" type="file" accept=".json" hidden></div>
     </div>
+  </aside>
+  <div id="lpResize" title="Sürükleyerek genişliği ayarla (çift tık: sıfırla)"></div>
+  <div id="mainCol">
+  <div class="title-strip"><div id="title"><span id="capMain"></span></div></div>
+
+  <div class="bar" id="tools">
+    <button id="colorBtn" title="Renk seç"><span id="colorDot"></span>Renkler ▾</button>
+    <i class="sep"></i>
+    <button id="mode">Mod: Yarım Boya</button>
+    <button id="eraser">Silgi: Kapalı</button>
+    <button id="quickSave" class="on" title="Mevcut deseni listeye kaydet">💾 Listeye Kaydet</button>
+    <button id="notePaint">Nota Boya</button>
+    <button id="shift">Perde Kaydır</button>
+    <button id="brToggle" title="Mod parantezlerini ekle / düzenle">{ } Parantez</button>
+    <button id="diagBtn" title="Notaları sırayla seçip Diagonal olarak kaydet (Esc: iptal)">↗ Diagonal</button>
+    <button id="undo">Geri Al</button>
+    <button id="redo">İleri Al</button>
+    <button id="clear">Temizle</button>
+    <button id="compare">Karşılaştır</button>
+    <label class="chk"><input type="checkbox" id="oct" checked> Oktavlar</label>
+    <button id="png" class="on" title="Aktif deseni PNG olarak kaydet">PNG Kaydet</button>
+    <button id="pngBatch" title="Seçilen gamları tek tek PNG olarak kaydet">Toplu PNG</button>
+    <button id="pngCollage" title="Seçilen gamlardan tek görsel (kolaj) yap">Kolaj</button>
+  </div>
+
+  <div id="brPanel" hidden>
+    <div id="brList"></div>
+    <button id="brAdd" class="on">＋ Parantez Ekle</button>
+  </div>
+
+  <main id="stage">
+    <button id="modBtn" class="mod-btn" hidden></button>
+    <button id="dgBtn" class="mod-btn" hidden></button>
+    <div class="board"><canvas id="fb"></canvas></div>
+    <div id="cmpBox" hidden>
+      <div class="bar"><b class="grow" id="capCmp"></b><button id="modBtn2" class="mini-btn" hidden></button><button id="dgBtn2" class="mini-btn" hidden></button><button id="cmpClose" class="mini-btn">Karşılaştırmayı Kapat</button></div>
+      <div class="board"><canvas id="fb2"></canvas></div>
+    </div>
+    <p class="hint">Sol tık: boya • Sağ tık: tek notayı sil • Ctrl+Z / Ctrl+Y: geri al / ileri al</p>
   </main>
+  </div>
+  </div>
 </div>
 
-<!-- AÇILIR MENÜLER -->
+<div id="colorMenu" class="dropdown-panel">
+  <div id="swatches"></div>
+  <label class="custom" title="Özel renk">Özel renk seç<input type="color" id="customColor" value="#ff2a2a"></label>
+</div>
+<div id="modeMenu" class="dropdown-panel"></div>
+<div id="modMenu" class="dropdown-panel"></div>
+<div id="modMenu2" class="dropdown-panel"></div>
+<div id="dgMenu" class="dropdown-panel"></div>
+<div id="dgMenu2" class="dropdown-panel"></div>
 <div id="viewMenu" class="dropdown-panel">
   <button data-view="auto">🔄 Otomatik Algıla</button>
   <button data-view="phone">📱 Telefon Görünümü</button>
   <button data-view="tablet">📟 Tablet Görünümü</button>
   <button data-view="pc">🖥️ PC Görünümü</button>
 </div>
-
-<div id="moreMenu" class="dropdown-panel">
-  <div class="menu-row">
-    <span>Söz Punto:</span>
-    <div class="pill-group">
-      <button id="zOut" title="Yazıyı Küçült">A−</button>
-      <span id="zVal" title="Yazı Boyutu">16px</span>
-      <button id="zIn" title="Yazıyı Büyüt">A+</button>
-    </div>
-  </div>
-  <div class="menu-row">
-    <span>☀️ Ekran Süresi:</span>
-    <select id="screenTimeout" title="Ekran Açık Kalma Süresi" style="flex:1">
-      <option value="0">Kapalı (Cihaz Ayarı)</option>
-      <option value="30">30 Dakika</option>
-      <option value="35">35 Dakika</option>
-      <option value="40">40 Dakika</option>
-      <option value="45">45 Dakika</option>
-      <option value="50">50 Dakika</option>
-      <option value="55">55 Dakika</option>
-      <option value="60">60 Dakika (1 Saat)</option>
-    </select>
-  </div>
-  <button id="bToolbarCfg">🎛️ Üst Çubuk Sırala / Gizle</button>
-  <button id="bFind">🔍 Bul / Değiştir / Boya</button>
-  <button id="bNb">📒 Çalışma Defteri</button>
-  <button id="bPdf">📄 Sadece Sözleri PDF Yap</button>
-  <div class="menu-row">
-    <span>Tema:</span>
-    <select id="theme" title="Tema Seç" style="flex:1"></select>
-  </div>
-  <button id="bImp">📥 JSON İçe Aktar</button>
-  <button id="bBak">💾 Yedek İndir</button>
-  <button id="bMerge">🔄 .py JSON Birleştir</button>
-  <button id="bOut" class="danger">🚪 Çıkış Yap</button>
+<div id="themeMenu" class="dropdown-panel"></div>
+<div id="scaleMenu" class="dropdown-panel">
+  <div class="sc-t"><b>Arayüz boyutu</b> <small id="scMode"></small></div>
+  <div class="row"><button id="scDec">A−</button><button id="scVal" class="grow" title="Varsayılana dön">100%</button><button id="scInc">A+</button></div>
+  <input id="scRange" type="range" min="50" max="160" step="5">
+  <small class="hint">Sadece bu görünüm (Telefon/Tablet/PC) için geçerli. Ortadaki yüzdeye basınca varsayılana döner.</small>
 </div>
+<button id="bFocusOff" title="Odak modundan çık (Esc)">✕ Odak</button>
+
+<dialog id="dlgPaint">
+  <form method="dialog">
+    <h2 id="dpTitle"></h2>
+    <input id="dpName" placeholder="Örn: A Minor Pentatonik (Tüm Klavye)">
+    <p>Gamda yer alacak notaları işaretle ve rengini seç. Seçili notalar klavyenin her yerinde boyanır.</p>
+    <div id="dpGrid" class="grid"></div>
+    <div class="row">
+      <button type="button" id="dpSame">Seçilileri Tek Renk Yap</button>
+      <input type="color" id="dpSameColor" value="#ff2a2a">
+      <button type="button" id="dpNone">Seçimleri Temizle</button>
+    </div>
+    <label class="chk" id="dpClearRow"><input type="checkbox" id="dpClear" checked> Önceki boyaları temizle</label>
+    <div class="row end"><button value="cancel">İptal</button><button value="ok" id="dpOk" class="on">Uygula</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgShift">
+  <form method="dialog">
+    <h2>Deseni Perde Kaydır</h2>
+    <p>Kaç perde kaydırılsın? (Negatif: sola, pozitif: sağa)</p>
+    <input type="number" id="shOff" min="-22" max="22" value="-1">
+    <div class="row"><label class="chk"><input type="checkbox" id="shChg"> Kaydırırken rengi değiştir</label><input type="color" id="shCol" value="#00e5ff"></div>
+    <label class="chk"><input type="checkbox" id="shKeep"> Eski notaları silme (üzerine kopyala)</label>
+    <div class="row end"><button value="cancel">İptal</button><button value="ok" class="on">Kaydır</button></div>
+  </form>
+</dialog>
 
 <div id="toast"></div>
 <dialog id="dlg"></dialog>
@@ -217,17 +169,18 @@
   <div class="tn-body">
     <div class="tn-note"><span id="tnNote">–</span><sub id="tnOct"></sub></div>
     <div id="tnSub" class="tn-sub">&nbsp;</div>
-    <div class="tn-meter">
-      <div class="tn-zone"></div>
-      <div id="tnNeedle" class="tn-needle"></div>
-    </div>
+    <div class="tn-meter"><div class="tn-zone"></div><div id="tnNeedle" class="tn-needle"></div></div>
     <div class="tn-scale"><span>♭ −50</span><span>0</span><span>+50 ♯</span></div>
     <div id="tnHz" class="tn-hz">— Hz</div>
     <div id="tnMsg" class="tn-msg" role="status"></div>
     <div id="tnStrings" class="tn-strings"></div>
   </div>
 </dialog>
-<datalist id="ppl"></datalist>
-<script type="module" src="app.js?v=31"></script>
+
+<script src="ui.js?v=12"></script>
+<script src="script.js?v=15"></script>
+<script src="png.js?v=13"></script>
+<script src="keys.js?v=1"></script>
+<script type="module" src="cloud.js?v=11"></script>
 </body>
 </html>
