@@ -26,26 +26,33 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="trDlg" aria-label="Ta
 let key, notes = [], past = [], future = [], stream, ctx, raf, lock, run = 0;
 const dlg = $('trDlg');
 
-/* her nota için el hareketi en az olacak tel/perde seçimi (dinamik programlama) */
+/* elin duracağı 5 perdelik bölgeyi seç, notaları o bölgede tellere yay */
 function arrange(list, min) {
-  let low = 0, paths = null;
-  for (const m of list) {
+  let low = 0;
+  const cands = list.map(m => {
     const all = OPEN.map((o, s) => ({ s, f: m - o })).filter(p => p.f >= 0 && p.f <= 22);
-    let c = all.filter(p => p.f >= min);
-    if (!c.length) { low++; c = [all.reduce((a, b) => Math.abs(b.f - min) < Math.abs(a.f - min) ? b : a)]; }
-    paths = c.map(p => {
-      const own = Math.abs(p.f - min) * .5;
+    const c = all.filter(p => p.f >= min);
+    if (c.length) return c;
+    low++; return [all.reduce((a, b) => Math.abs(b.f - min) < Math.abs(a.f - min) ? b : a)];
+  });
+  let win = null;
+  for (let pos = min; list.length && pos <= Math.max(min, 18); pos++) {
+    let paths = null;
+    for (const c of cands) paths = c.map(p => {
+      const out = Math.max(0, pos - p.f, p.f - pos - 4), own = (out ? 10 + out * 3 : 0) + (p.f - pos) * .05;
       if (!paths) return { cost: own, seq: [p] };
       let best;
       for (const q of paths) {
-        const l = q.seq[q.seq.length - 1], jump = Math.abs(p.f - l.f);
-        const cost = q.cost + own + jump + (jump > 4 ? 4 : 0) + Math.abs(p.s - l.s) * .3;
+        const l = q.seq[q.seq.length - 1], cost = q.cost + own + Math.abs(p.f - l.f) * .2 + Math.abs(p.s - l.s) * .1;
         if (!best || cost < best.cost) best = { cost, seq: [...q.seq, p] };
       }
       return best;
     });
+    const best = paths.reduce((a, b) => b.cost < a.cost ? b : a);
+    const total = best.cost + pos * .2 * list.length; /* eşitlikte sapa yakın bölge */
+    if (!win || total < win.total) win = { total, seq: best.seq };
   }
-  return { low, seq: paths ? paths.reduce((a, b) => b.cost < a.cost ? b : a).seq : [] };
+  return { low, seq: win ? win.seq : [] };
 }
 function text(seq) {
   const blocks = [];
