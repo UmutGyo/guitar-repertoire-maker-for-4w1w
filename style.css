@@ -1001,7 +1001,8 @@ dialog.nb-floating .dh {
   overflow: hidden;
 }
 .nb-side {
-  width: 210px;
+  width: var(--nb-side-w, 210px);
+  max-width: calc(100% - 160px);
   border-right: 1px solid var(--bd);
   display: flex;
   flex-direction: column;
@@ -1010,6 +1011,9 @@ dialog.nb-floating .dh {
   flex-shrink: 0;
 }
 .nb-rec-list { flex: 1; overflow: auto; }
+.nb-split-handle { width: 7px; margin: 0 -3px; z-index: 6; flex-shrink: 0; cursor: col-resize; touch-action: none; }
+.nb-split-handle:hover, .nb-split-handle:active { background: var(--ac); }
+#nbUndo:disabled, #nbRedo:disabled { opacity: 0.4; cursor: default; }
 .nb-rec {
   padding: 8px;
   border-radius: 6px;
@@ -1093,7 +1097,8 @@ body.view-phone #rightDock.both-open #tabBox { flex: 1; height: 100%; }
 body.view-phone #rightDock.only-chords #chordBox { flex: 1 1 100%; height: 100%; }
 body.view-phone #rightDock.only-tab #tabBox { flex: 1 1 100%; height: 100%; }
 body.view-phone .nb-wrap { flex-direction: column; }
-body.view-phone .nb-side { width: 100%; max-height: 140px; border-right: none; border-bottom: 1px solid var(--bd); }
+body.view-phone .nb-split-handle { display: none; }
+body.view-phone .nb-side { max-width: 100%; width: 100%; max-height: 140px; border-right: none; border-bottom: 1px solid var(--bd); }
 
 /* 2. TABLET GÖRÜNÜMÜ */
 body.view-tablet #top { justify-content: safe center; }
@@ -1787,3 +1792,10 @@ dialog .dh {
 .tn-strings { display: flex; justify-content: space-between; gap: 6px; margin-top: 14px; }
 .tn-strings span { flex: 1; padding: 8px 0; border: 1px solid var(--bd); border-radius: 8px; font-weight: 700; }
 .tn-strings span.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 25%, transparent); }
+
+/* Çalışma defteri yazı alanı: renklendirilen / yapıştırılan parçalar dahil her zaman Consolas */
+dialog.nb-floating .nb-wrap .nb-ed,
+dialog.nb-floating .nb-wrap .nb-ed * {
+  font-family: 'AppConsolas', Consolas, 'Roboto Mono', 'Droid Sans Mono', Menlo, 'Courier New', monospace !important;
+  letter-spacing: normal;
+}

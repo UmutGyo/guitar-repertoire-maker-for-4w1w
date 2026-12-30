@@ -116,6 +116,10 @@ Karşılaştır|Compare|比較|Vergleichen|Comparar
 Oktavlar|Octaves|オクターブ|Oktaven|Octavas
 İptal|Cancel|キャンセル|Abbrechen|Cancelar
 Uygula|Apply|適用|Anwenden|Aplicar
+Geri Al|Undo|元に戻す|Rückgängig|Deshacer
+İleri Al|Redo|やり直す|Wiederholen|Rehacer
+Eklenme sırası|Date added|追加順|Hinzugefügt|Orden de creación
+Son düzenlenen|Last edited|最終編集順|Zuletzt bearbeitet|Última edición
 Gam ara...|Search scales...|スケール検索...|Tonleiter suchen...|Buscar escala...`;
 const LANGS = { tr: "Türkçe", en: "English", ja: "日本語", de: "Deutsch", es: "Español" };
 let lang = "tr"; try { lang = localStorage.lang || "tr"; } catch {}

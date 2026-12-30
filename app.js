@@ -833,8 +833,23 @@ function setNbSize(px) {
   document.documentElement.style.setProperty("--nb-size", nbSize + "px");
   document.querySelectorAll(".nb-ed").forEach(el => { el.style.fontSize = nbSize + "px"; });
   if ($("nbZVal")) $("nbZVal").textContent = Math.round(nbSize) + "px";
-  localStorage.nbSize = nbSize;
 }
+
+// Her defter kaydının kendi yazı boyutu var; kaydı olmayanlar eski genel boyutu kullanır.
+const NB_DEFAULT_SIZE = nbSize;
+let nbSizeT = null;
+function setRecordNbSize(px) {
+  setNbSize(px);
+  const rec = notebookRecords[activeNbName];
+  if (!rec) return;
+  rec.size = nbSize;
+  localStorage.nbRecords = JSON.stringify(notebookRecords);
+  clearTimeout(nbSizeT);
+  nbSizeT = setTimeout(saveMetaToCloud, 600);
+}
+
+// Geri al / ileri al geçmişi (kayıt başına, sayfa açık olduğu sürece)
+const nbHistory = new Map();
 
 setEdSize(edSize, false);
 setTabSize(tabSize, false);
@@ -2918,19 +2933,88 @@ $("bNb").onclick = () => {
   const saveNbState = () => {
     const l = $("nbLeft"), r = $("nbRight");
     if (!l) return;
+    const prev = notebookRecords[activeNbName] || {};
+    const left = l.innerHTML, right = r ? r.innerHTML : "";
+    const changed = left !== prev.left || right !== prev.right;
     notebookRecords[activeNbName] = {
-      left: l.innerHTML,
-      right: r ? r.innerHTML : "",
-      split: $("nbSplit")?.classList.contains("on") || false
+      ...prev,
+      left,
+      right,
+      split: $("nbSplit")?.classList.contains("on") || false,
+      ...(changed ? { updated: Date.now() } : {})
     };
     localStorage.nbActive = activeNbName;
     saveMetaToCloud();
   };
 
+  const getHist = () => {
+    const rec = notebookRecords[activeNbName];
+    let h = nbHistory.get(activeNbName);
+    if (!h || h.stack[h.i].left !== rec.left || h.stack[h.i].right !== rec.right) {
+      h = { stack: [{ left: rec.left, right: rec.right }], i: 0, t: 0 };
+      nbHistory.set(activeNbName, h);
+    }
+    return h;
+  };
+  const updateHistButtons = () => {
+    const h = nbHistory.get(activeNbName);
+    if (!$("nbUndo") || !h) return;
+    $("nbUndo").disabled = h.i === 0;
+    $("nbRedo").disabled = h.i === h.stack.length - 1;
+  };
+  // Kaydet ve geçmişe ekle. Art arda yazılan harfler tek adım sayılır.
+  const commitNb = (typing = false) => {
+    const h = nbHistory.get(activeNbName);
+    saveNbState();
+    const { left, right } = notebookRecords[activeNbName];
+    const top = h.stack[h.i];
+    if (top.left === left && top.right === right) return;
+    const now = Date.now();
+    const merge = typing && h.i > 0 && h.i === h.stack.length - 1 && now - h.t < 700;
+    h.stack.length = merge ? h.i : h.i + 1;
+    h.stack.push({ left, right });
+    if (h.stack.length > 200) h.stack.shift();
+    h.i = h.stack.length - 1;
+    h.t = typing ? now : 0;
+    updateHistButtons();
+  };
+  const stepNb = dir => {
+    const h = nbHistory.get(activeNbName);
+    const next = h.stack[h.i + dir];
+    if (!next) return;
+    const cur = h.stack[h.i];
+    h.i += dir;
+    h.t = 0;
+    const pg = next.left !== cur.left ? $("nbLeft") : $("nbRight");
+    $("nbLeft").innerHTML = next.left;
+    $("nbRight").innerHTML = next.right;
+    pg.focus();
+    const sel = window.getSelection();
+    sel.selectAllChildren(pg);
+    sel.collapseToEnd();
+    saveNbState();
+    updateHistButtons();
+  };
+
+  const sortedNames = () => {
+    const names = Object.keys(notebookRecords);
+    const mode = localStorage.nbSort || "added";
+    const byName = (a, b) => a.localeCompare(b, "tr", { numeric: true, sensitivity: "base" });
+    const time = (n, k) => notebookRecords[n][k] || 0;
+    if (mode === "az") names.sort(byName);
+    else if (mode === "za") names.sort((a, b) => byName(b, a));
+    else if (mode === "updated") names.sort((a, b) => time(b, "updated") - time(a, "updated"));
+    else names.sort((a, b) => time(a, "created") - time(b, "created"));
+    return names;
+  };
+
   const renderNb = () => {
     if (!notebookRecords[activeNbName]) activeNbName = Object.keys(notebookRecords)[0] || "Genel Notlar";
     const rec = notebookRecords[activeNbName] || { left: "", right: "", split: false };
-    const names = Object.keys(notebookRecords);
+    const names = sortedNames();
+    nbSize = rec.size || NB_DEFAULT_SIZE;
+    const sortMode = localStorage.nbSort || "added";
+    const sideW = +localStorage.nbSideW || 210;
 
     dlg.innerHTML = `
       <div class="dh" title="Taşımak için sürükleyin">
@@ -2943,18 +3027,24 @@ $("bNb").onclick = () => {
           <span id="nbZVal" title="Yazı Boyutu">${Math.round(nbSize)}px</span>
           <button id="nbZIn" title="Yazıyı Büyüt">A+</button>
         </div>
+        <button id="nbUndo" title="Geri Al (Ctrl+Z)">↶ Geri Al</button>
+        <button id="nbRedo" title="İleri Al (Ctrl+Y)">↷ İleri Al</button>
+        <button id="nbClear" title="Bu kaydın içeriğini temizle">🧹 Temizle</button>
         <button id="nbTpl">+ Tab Şablonu</button>
         <button id="nbNum">🔢 Sırala</button>
         <button id="nbChk">☑️ Onay Kutusu</button>
         <button id="nbSplit" class="${rec.split ? "on" : ""}">📄 2 Sayfa Böl</button>
         ${Object.entries(TAGS).slice(0, 5).map(([tn, c]) => `<button data-nbc="${c}" style="color:${c};padding:2px 8px">●</button>`).join("")}
       </div>
-      <div class="nb-wrap">
+      <div class="nb-wrap" style="--nb-side-w:${sideW}px">
         <div class="nb-side">
           <div style="display:flex;gap:4px;justify-content:center">
             <button id="nbNew" class="on" style="flex:1">➕ Yeni</button>
             <button id="nbSaveAs" style="flex:1">💾 Kopyala</button>
           </div>
+          <select id="nbSort" title="Sıralama">
+            ${[["added", "Eklenme sırası"], ["updated", "Son düzenlenen"], ["az", "Ada göre A→Z"], ["za", "Ada göre Z→A"]].map(([v, t]) => `<option value="${v}" ${v === sortMode ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
           <div class="nb-rec-list">
             ${names.map(n => `<div class="nb-rec ${n === activeNbName ? "sel" : ""}" data-rec="${esc(n)}">
               <span>📝 ${esc(n)}</span>
@@ -2965,6 +3055,7 @@ $("bNb").onclick = () => {
             </div>`).join("")}
           </div>
         </div>
+        <div class="nb-split-handle" id="nbSideResize" title="Sürükleyerek boyutlandır"></div>
         <div class="nb-main">
           <div class="nb-pages">
             <div id="nbLeft" class="nb-ed" contenteditable="true" data-ph="1. Sayfa — Notlarınızı buraya yazın (Ctrl+Tekerlek ile boyutlandırabilirsiniz)...">${rec.left}</div>
@@ -2979,13 +3070,62 @@ $("bNb").onclick = () => {
     let activePage = $("nbLeft");
     $("nbLeft").onfocus = () => activePage = $("nbLeft");
     $("nbRight").onfocus = () => activePage = $("nbRight");
-    $("nbLeft").oninput = saveNbState;
-    $("nbRight").oninput = saveNbState;
+    getHist();
+    updateHistButtons();
+    [$("nbLeft"), $("nbRight")].forEach(pg => {
+      pg.oninput = e => commitNb(e.inputType === "insertText" || e.inputType === "deleteContentBackward" || e.inputType === "insertCompositionText");
+      pg.addEventListener("beforeinput", e => {
+        if (e.inputType === "historyUndo" || e.inputType === "historyRedo") {
+          e.preventDefault();
+          stepNb(e.inputType === "historyUndo" ? -1 : 1);
+        }
+      });
+      pg.addEventListener("keydown", e => {
+        const k = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "z" || k === "y")) {
+          e.preventDefault();
+          e.stopPropagation();
+          stepNb(k === "y" || e.shiftKey ? 1 : -1);
+        }
+      });
+    });
+    $("nbUndo").onclick = () => stepNb(-1);
+    $("nbRedo").onclick = () => stepNb(1);
+    $("nbClear").onclick = () => {
+      if (!confirm("Bu kaydın içeriği temizlensin mi?")) return;
+      $("nbLeft").innerHTML = "";
+      $("nbRight").innerHTML = "";
+      commitNb();
+    };
 
-    $("nbZOut").onclick = () => setNbSize(nbSize - 1);
-    $("nbZIn").onclick = () => setNbSize(nbSize + 1);
-    attachZoomGestures($("nbLeft"), () => nbSize, setNbSize);
-    attachZoomGestures($("nbRight"), () => nbSize, setNbSize);
+    $("nbSort").onchange = e => {
+      saveNbState();
+      localStorage.nbSort = e.target.value;
+      renderNb();
+    };
+
+    const handle = $("nbSideResize");
+    handle.onpointerdown = e => {
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      const wrap = handle.parentElement;
+      const startX = e.clientX;
+      const startW = wrap.querySelector(".nb-side").offsetWidth;
+      let w = startW;
+      handle.onpointermove = ev => {
+        w = Math.round(Math.max(150, Math.min(wrap.clientWidth - 160, startW + ev.clientX - startX)));
+        wrap.style.setProperty("--nb-side-w", w + "px");
+      };
+      handle.onpointerup = handle.onpointercancel = () => {
+        handle.onpointermove = null;
+        localStorage.nbSideW = w;
+      };
+    };
+
+    $("nbZOut").onclick = () => setRecordNbSize(nbSize - 1);
+    $("nbZIn").onclick = () => setRecordNbSize(nbSize + 1);
+    attachZoomGestures($("nbLeft"), () => nbSize, setRecordNbSize);
+    attachZoomGestures($("nbRight"), () => nbSize, setRecordNbSize);
 
     [$("nbLeft"), $("nbRight")].forEach(pg => {
       pg.addEventListener("click", () => {
@@ -2997,7 +3137,7 @@ $("bNb").onclick = () => {
           if (txt[i] === "☐" || txt[i] === "☑") {
             const next = txt[i] === "☐" ? "☑" : "☐";
             sel.anchorNode.nodeValue = txt.slice(0, i) + next + txt.slice(i + 1);
-            saveNbState();
+            commitNb();
             break;
           }
         }
@@ -3017,30 +3157,30 @@ $("bNb").onclick = () => {
     $("nbTpl").onclick = () => {
       activePage.focus();
       document.execCommand("insertText", false, "\n1 e|---||\n2 B|---||\n3 G|---||\n4 D|---||\n5 A|---||\n6 E|---||\n");
-      saveNbState();
+      commitNb();
     };
     $("nbChk").onclick = () => {
       activePage.focus();
       document.execCommand("insertText", false, "☐ ");
-      saveNbState();
+      commitNb();
     };
     $("nbNum").onclick = () => {
       const lines = activePage.innerText.split("\n").filter(x => x.trim());
       activePage.innerText = lines.map((l, i) => `${i + 1}. ${l.replace(/^\d+\.\s*/, "")}`).join("\n");
-      saveNbState();
+      commitNb();
     };
     dlg.querySelectorAll("[data-nbc]").forEach(b => b.onclick = () => {
       activePage.focus();
       document.execCommand("styleWithCSS", false, true);
       document.execCommand("foreColor", false, b.dataset.nbc);
-      saveNbState();
+      commitNb();
     });
 
     $("nbNew").onclick = () => {
       saveNbState();
       const name = prompt("Yeni kayıt adı:", `Çalışma ${Object.keys(notebookRecords).length + 1}`);
       if (name && name.trim()) {
-        notebookRecords[name.trim()] = { left: "", right: "", split: false };
+        notebookRecords[name.trim()] = { left: "", right: "", split: false, created: Date.now() };
         activeNbName = name.trim();
         saveMetaToCloud();
         renderNb();
@@ -3050,7 +3190,7 @@ $("bNb").onclick = () => {
       saveNbState();
       const name = prompt("Kopya kayıt adı:", `${activeNbName} (Kopya)`);
       if (name && name.trim()) {
-        notebookRecords[name.trim()] = { ...notebookRecords[activeNbName] };
+        notebookRecords[name.trim()] = { ...notebookRecords[activeNbName], created: Date.now() };
         activeNbName = name.trim();
         saveMetaToCloud();
         renderNb();
@@ -3063,6 +3203,7 @@ $("bNb").onclick = () => {
       if (del) {
         if (confirm(`"${del}" silinsin mi?`)) {
           delete notebookRecords[del];
+          nbHistory.delete(del);
           if (!Object.keys(notebookRecords).length) notebookRecords["Genel Notlar"] = { left: "", right: "", split: false };
           if (activeNbName === del) activeNbName = Object.keys(notebookRecords)[0];
           saveMetaToCloud();
@@ -3071,8 +3212,10 @@ $("bNb").onclick = () => {
       } else if (ren) {
         const nn = prompt("Yeni ad:", ren);
         if (nn && nn.trim() && !notebookRecords[nn.trim()]) {
-          notebookRecords[nn.trim()] = notebookRecords[ren];
-          delete notebookRecords[ren];
+          // yeniden adlandırınca listedeki yeri değişmesin
+          notebookRecords = Object.fromEntries(Object.entries(notebookRecords).map(([k, v]) => [k === ren ? nn.trim() : k, v]));
+          if (nbHistory.has(ren)) nbHistory.set(nn.trim(), nbHistory.get(ren));
+          nbHistory.delete(ren);
           if (activeNbName === ren) activeNbName = nn.trim();
           saveMetaToCloud();
           renderNb();
