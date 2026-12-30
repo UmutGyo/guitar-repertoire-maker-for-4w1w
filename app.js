@@ -760,6 +760,7 @@ $("bBugs").onclick = () => {
 // --- UYGULAMA DURUMU ---
 let songs = {};
 let cur = null;
+window.currentSongId = () => cur;
 let off = 0;
 let speed = 3;
 let timer = null;
